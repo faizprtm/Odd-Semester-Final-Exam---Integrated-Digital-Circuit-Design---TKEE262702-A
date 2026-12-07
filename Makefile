@@ -39,7 +39,7 @@ prog: bit
 	icesprog $(DIR_BUILD)/$(DIR_BUILD_PROJECT)/bitstream/$(BITSTREAM_FILENAME)
 
 # Focused RTL simulation: verify the AXI display register drives the TM1638
-# command stream and the 7-segment bytes for -500355-.
+# display bytes for -500355- and verifies the module LEDs turn on and off.
 sim:
 	if not exist $(DIR_BUILD) mkdir $(DIR_BUILD)
 	iverilog -g2012 -s axi_tm1638_tb -o $(DIR_BUILD)/axi_tm1638_tb.vvp rtl/soc_picorv32/peripherals/axi_tm1638.v sim/axi_tm1638_tb.v

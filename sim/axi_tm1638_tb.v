@@ -39,8 +39,13 @@ module axi_tm1638_tb;
 
     integer bit_count = 0;
     integer byte_count = 0;
+    integer frame_count = 0;
     reg [7:0] rx_byte = 8'b0;
     reg [7:0] wanted_byte;
+    reg [7:0] led_expected = 8'h00;
+    reg frame0_done = 1'b0;
+    reg frame1_done = 1'b0;
+    reg waiting_next_frame = 1'b0;
 
     function [7:0] expected_byte(input integer index);
         integer digit;
@@ -53,7 +58,7 @@ module axi_tm1638_tb;
                 default: begin
                     digit = (index - 2) / 2;
                     if (((index - 2) % 2) != 0)
-                        expected_byte = 8'h00; // all LEDs off
+                        expected_byte = led_expected[digit] ? 8'h01 : 8'h00;
                     else begin
                         case (digit)
                             0: expected_byte = 8'h40; // left minus sign
@@ -71,8 +76,13 @@ module axi_tm1638_tb;
         end
     endfunction
 
+    always @(posedge tm_stb) begin
+        if (rst_n)
+            waiting_next_frame = 1'b0;
+    end
+
     always @(posedge tm_clk) begin
-        if (rst_n && !tm_stb && byte_count < 20) begin
+        if (rst_n && !tm_stb && !waiting_next_frame && byte_count < 20) begin
             rx_byte[bit_count] = tm_dio;
             bit_count = bit_count + 1;
             if (bit_count == 8) begin
@@ -84,8 +94,17 @@ module axi_tm1638_tb;
                 bit_count = 0;
                 rx_byte = 8'b0;
                 if (byte_count == 20) begin
-                    $display("PASS: TM1638 sent display bytes for -500355-");
-                    $finish;
+                    byte_count = 0;
+                    waiting_next_frame = 1'b1;
+                    frame_count = frame_count + 1;
+                    if (frame_count == 1)
+                        frame0_done = 1'b1;
+                    else if (frame_count == 2)
+                        frame1_done = 1'b1;
+                    else if (frame_count == 3) begin
+                        $display("PASS: display is -500355- and all module LEDs blink on/off");
+                        $finish;
+                    end
                 end
             end
         end
@@ -97,10 +116,26 @@ module axi_tm1638_tb;
         rst_n = 1'b1;
 
         // Set DISPLAY to packed digits -500355- over AXI4-Lite.
+        write_reg(32'h00000000, 32'hA500355A);
+        wait (frame0_done);
+
+        // All module LEDs on, then off. Check the serial data in each
+        // subsequent display refresh frame.
+        led_expected = 8'hFF;
+        write_reg(32'h00000004, 32'h000000FF);
+        wait (frame1_done);
+        led_expected = 8'h00;
+        write_reg(32'h00000004, 32'h00000000);
+    end
+
+    task write_reg;
+        input [31:0] addr;
+        input [31:0] data;
+        begin
         @(negedge clk);
-        awaddr = 32'h0;
+        awaddr = addr;
         awvalid = 1'b1;
-        wdata = 32'hA500355A;
+        wdata = data;
         wstrb = 4'hF;
         wvalid = 1'b1;
         do @(posedge clk); while (!(awready && wready));
@@ -112,7 +147,8 @@ module axi_tm1638_tb;
         bready = 1'b1;
         @(negedge clk);
         bready = 1'b0;
-    end
+        end
+    endtask
 
     initial begin
         #50000;

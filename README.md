@@ -56,10 +56,12 @@ Register TM1638 relatif terhadap alamat dasar `0x0003_0000`:
 | Offset | Register | Akses | Keterangan |
 |---:|---|---|---|
 | `0x00` | DISPLAY | Baca/tulis | Delapan nibble, nibble paling tinggi berada di digit paling kiri. |
-| `0x04` | LEDS | Baca/tulis | Bit 0–7 mengendalikan LED modul. |
+| `0x04` | LEDS | Baca/tulis | Bit 0–7 mengendalikan LED1–LED8. |
 | `0x08` | KEYS | Baca | Bit 0–7 berisi hasil scan tombol. |
 
 Driver bekerja mandiri setelah reset. Urutan komunikasi TM1638 adalah mengirim `0x40` untuk mode auto-increment, `0xC0` untuk alamat display awal dan 16 byte digit/LED, `0x8F` untuk mengaktifkan display, kemudian `0x42` untuk membaca tombol. Data serial dikirim LSB lebih dahulu. Jalur DIO dilepas saat pembacaan tombol.
+
+Untuk menyalakan LED modul dari CPU, tulis pola 8-bit ke register LEDS pada alamat `0x0003_0004`. Contohnya `0xFF` menyalakan semua LED dan `0x00` mematikannya. Firmware demo mengubah pola antara dua nilai itu secara berulang, sehingga LED1–LED8 berkedip bersama.
 
 ## 3. Firmware dan angka display
 
@@ -79,6 +81,8 @@ Firmware menulis nilai packed digit `0xA500355A` ke register DISPLAY. Tiap nibbl
 | 8 | `A` | `-` |
 
 Driver menerjemahkan nibble `A` menjadi segmen tengah saja, yaitu tanda minus. Nol di depan otomatis dikosongkan, tetapi digit paling kanan tetap menampilkan nol jika nilainya nol. Hasil akhirnya adalah `-500355-` dengan semua delapan posisi display terpakai.
+
+Setelah menulis nilai display, firmware menginisialisasi register LED ke nol. Di loop utama, instruksi `xori` membalik pola 32-bit dan firmware menulisnya ke offset `0x04`; peripheral memakai delapan bit terendahnya sebagai pola LED. Loop menjalankan penghitung jeda sebelum membalik pola lagi.
 
 ## 4. Reset dan koneksi pin
 
@@ -114,7 +118,7 @@ Pemetaan GPIO yang tersisa di PCF:
 
 ## 5. Simulasi
 
-Testbench `sim/axi_tm1638_tb.v` mengirim nilai `0xA500355A` lewat kanal tulis AXI4-Lite langsung ke peripheral, lalu memeriksa 20 byte pertama di jalur serial: perintah TM1638, delapan pola segmen, byte LED, dan perintah scan tombol. Testbench mempercepat divider clock agar simulasi cepat. Ini menguji peripheral dan format display, bukan simulasi penuh CPU, ROM, atau interconnect.
+Testbench `sim/axi_tm1638_tb.v` mengirim nilai `0xA500355A` lewat kanal tulis AXI4-Lite langsung ke peripheral, lalu memeriksa pola segmen display serta tiga frame serial dengan LED mati, menyala, lalu mati. Testbench mempercepat divider clock agar simulasi cepat. Ini menguji peripheral dan transfer pola LED, bukan simulasi penuh CPU, ROM, atau interconnect.
 
 Jalankan:
 
@@ -125,7 +129,7 @@ make sim
 Hasil yang diharapkan:
 
 ```text
-PASS: TM1638 sent display bytes for -500355-
+PASS: display is -500355- and all module LEDs blink on/off
 ```
 
 ## 6. Build dan pemrograman FPGA
@@ -166,7 +170,7 @@ Hasil berada di `build/build_soc_picorv32/`. Bitstream akhir berada di `build/bu
 
 Pengerjaan menghasilkan:
 
-- Simulasi peripheral lulus dan byte display cocok dengan `-500355-`.
+- Simulasi peripheral lulus: display cocok dengan `-500355-` dan pola serial LED berubah dari mati ke menyala lalu mati.
 - Sintesis Slang berhasil dengan pemeriksaan hierarki tanpa error.
 - PnR berhasil; laporan terakhir memakai 12 dari 30 block RAM dan clock maksimum 26,32 MHz, melewati kebutuhan clock 12 MHz.
 - Bitstream berukuran 104090 byte berhasil ditulis ke flash FPGA oleh `icesprog`.

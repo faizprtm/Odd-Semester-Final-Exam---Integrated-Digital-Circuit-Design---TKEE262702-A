@@ -4,7 +4,7 @@ Dokumen ini mencatat tahapan pengerjaan template yang diberikan pada laman Elok 
 
 ## Video demonstrasi
 
-[Tonton video demonstrasi hasil program TM1638](https://drive.google.com/file/d/1ydyle1es_7H33zd_m7evKPnLoKqInINC/view?usp=drivesdk)
+[Video Demonstrasi Program](https://drive.google.com/file/d/1x2jHyQgI1N2DNc3m7sjK7f3A2oU4YY_c/view?usp=sharing)
 
 ## 1. Kondisi awal template
 

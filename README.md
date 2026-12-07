@@ -2,6 +2,10 @@
 
 Dokumen ini mencatat tahapan pengerjaan template yang diberikan pada laman Elok `uas-soc-design-v2` sampai bitstream akhir untuk TM1638 diprogram ke board iCESugar V1.5. Firmware dikonfigurasi menampilkan `-500355-`. Proyek mempertahankan struktur SystemVerilog interface dan sintesis Yosys dengan plugin Slang.
 
+## Video demonstrasi
+
+[Tonton video demonstrasi hasil program TM1638](https://drive.google.com/file/d/1ydyle1es_7H33zd_m7evKPnLoKqInINC/view?usp=drivesdk)
+
 ## 1. Kondisi awal template
 
 Template awal berisi PicoRV32, interconnect AXI4-Lite satu master dan empat slave, ROM, RAM, serta GPIO 16-bit. Slot slave keempat belum digunakan. Belum ada driver TM1638, top level belum menyediakan sinyal display, dan pin PMOD dipetakan sebagai GPIO umum.

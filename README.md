@@ -6,8 +6,6 @@ Dokumen ini mencatat tahapan pengerjaan template yang diberikan pada laman Elok 
 
 [Video Demonstrasi Program](https://drive.google.com/file/d/1x2jHyQgI1N2DNc3m7sjK7f3A2oU4YY_c/view?usp=sharing)
 
-[Tonton video demonstrasi hasil program TM1638](https://drive.google.com/file/d/1ydyle1es_7H33zd_m7evKPnLoKqInINC/view?usp=drivesdk)
-
 ## 1. Kondisi awal template
 
 Template awal berisi PicoRV32, interconnect AXI4-Lite satu master dan empat slave, ROM, RAM, serta GPIO 16-bit. Slot slave keempat belum digunakan. Belum ada driver TM1638, top level belum menyediakan sinyal display, dan pin PMOD dipetakan sebagai GPIO umum.

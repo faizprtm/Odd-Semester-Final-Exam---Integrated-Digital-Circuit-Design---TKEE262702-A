@@ -1,6 +1,6 @@
 # UAS SoC PicoRV32 dengan TM1638
 
-Dokumen ini mencatat tahapan pengerjaan template dosen `uas-soc-design-v2` sampai bitstream akhir untuk TM1638 diprogram ke board iCESugar V1.5. Firmware dikonfigurasi menampilkan `-500355-`. Proyek mempertahankan struktur SystemVerilog interface dan sintesis Yosys dengan plugin Slang.
+Dokumen ini mencatat tahapan pengerjaan template yang diberikan pada laman Elok `uas-soc-design-v2` sampai bitstream akhir untuk TM1638 diprogram ke board iCESugar V1.5. Firmware dikonfigurasi menampilkan `-500355-`. Proyek mempertahankan struktur SystemVerilog interface dan sintesis Yosys dengan plugin Slang.
 
 ## 1. Kondisi awal template
 

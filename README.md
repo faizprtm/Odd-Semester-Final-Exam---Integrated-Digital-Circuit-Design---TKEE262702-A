@@ -6,6 +6,8 @@ Dokumen ini mencatat tahapan pengerjaan template yang diberikan pada laman Elok 
 
 [Video Demonstrasi Program](https://drive.google.com/file/d/1x2jHyQgI1N2DNc3m7sjK7f3A2oU4YY_c/view?usp=sharing)
 
+[Tonton video demonstrasi hasil program TM1638](https://drive.google.com/file/d/1ydyle1es_7H33zd_m7evKPnLoKqInINC/view?usp=drivesdk)
+
 ## 1. Kondisi awal template
 
 Template awal berisi PicoRV32, interconnect AXI4-Lite satu master dan empat slave, ROM, RAM, serta GPIO 16-bit. Slot slave keempat belum digunakan. Belum ada driver TM1638, top level belum menyediakan sinyal display, dan pin PMOD dipetakan sebagai GPIO umum.
@@ -83,6 +85,25 @@ Firmware menulis nilai packed digit `0xA500355A` ke register DISPLAY. Tiap nibbl
 Driver menerjemahkan nibble `A` menjadi segmen tengah saja, yaitu tanda minus. Nol di depan otomatis dikosongkan, tetapi digit paling kanan tetap menampilkan nol jika nilainya nol. Hasil akhirnya adalah `-500355-` dengan semua delapan posisi display terpakai.
 
 Setelah menulis nilai display, firmware menginisialisasi register LED ke nol. Di loop utama, instruksi `xori` membalik pola 32-bit dan firmware menulisnya ke offset `0x04`; peripheral memakai delapan bit terendahnya sebagai pola LED. Loop menjalankan penghitung jeda sebelum membalik pola lagi.
+
+### Cara kerja kedipan LED
+
+Loop firmware melakukan langkah berikut berulang kali:
+
+1. Membalik pola LED dengan XOR `0xFFFFFFFF`. Pola bergantian antara `0x00` dan `0xFF` pada delapan bit terbawah.
+2. Menulis pola tersebut ke register LEDS di `0x0003_0004`. Nilai `0xFF` menyalakan LED1–LED8; nilai `0x00` mematikannya.
+3. Menjalankan penghitung jeda yang dimuat dengan `0x493E0` (300.000 iterasi), lalu kembali membalik pola.
+
+Secara ringkas, bagian firmware itu setara dengan:
+
+```text
+pola = pola XOR 0xFF
+tulis 0x0003_0004 = pola
+tunggu
+ulang
+```
+
+Untuk mengubah LED yang berkedip, ubah pola yang ditulis. Contohnya `0x01` hanya memilih LED1, sedangkan `0xFF` memilih semua LED. Untuk mengubah kecepatannya, ubah nilai penghitung jeda firmware: nilai lebih besar membuat kedipan lebih lambat.
 
 ## 4. Reset dan koneksi pin
 
@@ -191,3 +212,4 @@ Yosys masih melaporkan beberapa port PCPI/IRQ PicoRV32 yang tidak tersambung pad
 | `cons/pcf/top_soc_picorv32_icesugarv15.pcf` | Pemetaan pin board iCESugar V1.5. |
 | `sim/axi_tm1638_tb.v` | Testbench komunikasi dan pola display. |
 | `Makefile` | Target simulasi, sintesis, PnR, bitstream, dan program FPGA. |
+

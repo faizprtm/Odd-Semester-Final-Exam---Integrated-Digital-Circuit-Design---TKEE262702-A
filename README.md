@@ -183,4 +183,3 @@ Yosys masih melaporkan beberapa port PCPI/IRQ PicoRV32 yang tidak tersambung pad
 | `cons/pcf/top_soc_picorv32_icesugarv15.pcf` | Pemetaan pin board iCESugar V1.5. |
 | `sim/axi_tm1638_tb.v` | Testbench komunikasi dan pola display. |
 | `Makefile` | Target simulasi, sintesis, PnR, bitstream, dan program FPGA. |
-
